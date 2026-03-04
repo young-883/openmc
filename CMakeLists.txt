@@ -37,6 +37,7 @@ option(OPENMC_USE_DAGMC       "Enable support for DAGMC (CAD) geometry"         
 option(OPENMC_USE_LIBMESH     "Enable support for libMesh unstructured mesh tallies" OFF)
 option(OPENMC_USE_MPI         "Enable MPI"                                           OFF)
 option(OPENMC_USE_UWUW        "Enable UWUW"                                          OFF)
+option(OPENMC_USE_METAL       "Enable Metal GPU XS acceleration (macOS Apple Silicon)" OFF)
 option(OPENMC_FORCE_VENDORED_LIBS "Explicitly use submodules defined in 'vendor'"    OFF)
 
 message(STATUS "OPENMC_USE_OPENMP ${OPENMC_USE_OPENMP}")
@@ -47,6 +48,7 @@ message(STATUS "OPENMC_USE_DAGMC ${OPENMC_USE_DAGMC}")
 message(STATUS "OPENMC_USE_LIBMESH ${OPENMC_USE_LIBMESH}")
 message(STATUS "OPENMC_USE_MPI ${OPENMC_USE_MPI}")
 message(STATUS "OPENMC_USE_UWUW ${OPENMC_USE_UWUW}")
+message(STATUS "OPENMC_USE_METAL ${OPENMC_USE_METAL}")
 message(STATUS "OPENMC_FORCE_VENDORED_LIBS ${OPENMC_FORCE_VENDORED_LIBS}")
 
 # Warnings for deprecated options
@@ -142,6 +144,21 @@ endif()
 
 if(OPENMC_USE_LIBMESH)
   find_package(LIBMESH REQUIRED)
+endif()
+
+#===============================================================================
+# Metal GPU XS acceleration (macOS Apple Silicon only)
+#===============================================================================
+
+if(OPENMC_USE_METAL)
+  if(NOT APPLE)
+    message(FATAL_ERROR "OPENMC_USE_METAL requires macOS (Apple Silicon).")
+  endif()
+  find_library(METAL_FRAMEWORK Metal REQUIRED)
+  find_library(FOUNDATION_FRAMEWORK Foundation REQUIRED)
+  message(STATUS "Metal framework: ${METAL_FRAMEWORK}")
+  message(STATUS "Foundation framework: ${FOUNDATION_FRAMEWORK}")
+  enable_language(OBJCXX)
 endif()
 
 #===============================================================================
@@ -445,7 +462,15 @@ list(APPEND libopenmc_SOURCES
   src/weight_windows.cpp
   src/wmp.cpp
   src/xml_interface.cpp
-  src/xsdata.cpp)
+  src/xsdata.cpp
+  src/metal_event_handler.cpp)
+
+# Metal GPU XS acceleration: use .mm bridge or stub
+if(OPENMC_USE_METAL)
+  list(APPEND libopenmc_SOURCES src/metal_xs_dispatch.mm)
+else()
+  list(APPEND libopenmc_SOURCES src/metal_xs_dispatch_stub.cpp)
+endif()
 
 # Add bundled external dependencies
 list(APPEND libopenmc_SOURCES
@@ -528,6 +553,19 @@ endif()
 
 if (OPENMC_USE_OPENMP)
   target_link_libraries(libopenmc OpenMP::OpenMP_CXX)
+endif()
+
+if (OPENMC_USE_METAL)
+  target_compile_definitions(libopenmc PRIVATE OPENMC_METAL_ENABLED)
+  target_link_libraries(libopenmc ${METAL_FRAMEWORK} ${FOUNDATION_FRAMEWORK})
+
+  # Generate shader header from .metal source at build time
+  include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenerateShaderHeader.cmake)
+  generate_shader_header(
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/metal_xs_lookup.metal
+    ${CMAKE_BINARY_DIR}/include/openmc/metal_xs_shader.h
+  )
+  target_include_directories(libopenmc PRIVATE ${CMAKE_BINARY_DIR}/include)
 endif()
 
 if (OPENMC_USE_MPI)

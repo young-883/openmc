@@ -1,6 +1,9 @@
 #include "openmc/simulation.h"
 
 #include "openmc/bank.h"
+#ifdef OPENMC_METAL_ENABLED
+#include "openmc/metal_xs_dispatch.h"
+#endif
 #include "openmc/capi.h"
 #include "openmc/collision_track.h"
 #include "openmc/container_util.h"
@@ -102,6 +105,13 @@ int openmc_simulation_init()
     int64_t event_buffer_length =
       std::min(simulation::work_per_rank, settings::max_particles_in_flight);
     init_event_queues(event_buffer_length);
+
+#ifdef OPENMC_METAL_ENABLED
+    // Initialize Metal GPU XS acceleration (Apple Silicon only)
+    if (metal::init() == 0) {
+      metal::upload_all_nuclides();
+    }
+#endif
   }
 
   // Allocate tally results arrays if they're not allocated yet

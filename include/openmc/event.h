@@ -98,6 +98,15 @@ void process_init_events(int64_t n_particles, int64_t source_offset);
 //! \param queue A reference to the desired XS lookup queue
 void process_calculate_xs_events(SharedArray<EventQueueItem>& queue);
 
+#ifdef OPENMC_METAL_ENABLED
+//! GPU-accelerated XS calculation for an event queue (Metal compute)
+//
+//! \param queue       A reference to the desired XS lookup queue
+//! \param adv_offset  Current offset in advance_particle_queue
+void process_calculate_xs_events_metal(
+  SharedArray<EventQueueItem>& queue, int64_t adv_offset);
+#endif
+
 //! Execute the advance particle event for all particles in this event's buffer
 void process_advance_particle_events();
 

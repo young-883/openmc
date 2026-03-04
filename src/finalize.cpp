@@ -1,6 +1,9 @@
 #include "openmc/finalize.h"
 
 #include "openmc/bank.h"
+#ifdef OPENMC_METAL_ENABLED
+#include "openmc/metal_xs_dispatch.h"
+#endif
 #include "openmc/capi.h"
 #include "openmc/cmfd_solver.h"
 #include "openmc/collision_track.h"
@@ -55,6 +58,9 @@ void free_memory()
     free_memory_cmfd();
   }
   if (settings::event_based) {
+#ifdef OPENMC_METAL_ENABLED
+    metal::cleanup();
+#endif
     free_event_queues();
   }
 }
