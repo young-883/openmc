@@ -5,7 +5,6 @@
  * lookups for GPU dispatch via the Metal compute pipeline.
  *
  * Copyright (c) 2026 Thorium Atomics Inc. All rights reserved.
- * CONFIDENTIAL — Patent-pending technology.
  */
 
 #include "openmc/metal_xs_dispatch.h"

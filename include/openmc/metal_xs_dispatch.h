@@ -12,7 +12,6 @@
  *   4. Call metal::cleanup() before exit
  *
  * Copyright (c) 2026 Thorium Atomics Inc. All rights reserved.
- * CONFIDENTIAL — Patent-pending technology.
  */
 
 #ifndef OPENMC_METAL_XS_DISPATCH_H

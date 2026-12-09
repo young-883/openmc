@@ -16,7 +16,6 @@
  * Metal Shading Language 3.0.
  *
  * Copyright (c) 2026 Thorium Atomics Inc. All rights reserved.
- * CONFIDENTIAL — Patent-pending technology.
  */
 
 #include <metal_stdlib>

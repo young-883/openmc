@@ -11,7 +11,6 @@
  *   - Validation mode via OPENMC_METAL_VALIDATE env var
  *
  * Copyright (c) 2026 Thorium Atomics Inc. All rights reserved.
- * CONFIDENTIAL — Patent-pending technology.
  */
 
 #ifdef OPENMC_METAL_ENABLED
